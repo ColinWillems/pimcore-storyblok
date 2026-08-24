@@ -5,11 +5,11 @@ import { PimcoreFieldPlugin } from "@/components/PimcoreFieldPlugin";
 /**
  * Entry point for the Storyblok field plugin.
  *
- * This page runs inside an iframe embedded in the Storyblok Visual Editor.
- * The @storyblok/field-plugin SDK connects via postMessage automatically
- * when the page loads inside the editor. When accessed directly in a browser
- * (outside the editor), the plugin will remain in "loading" state — this is
- * expected behaviour for field plugins.
+ * This page runs inside an iframe embedded in the Storyblok Visual Editor
+ * (or the plugin sandbox). The @storyblok/field-plugin SDK connects via
+ * postMessage when the iframe URL includes Storyblok's `uid` and `host`
+ * query params. Opened as a top-level tab, the picker still works in
+ * local development mode but does not save to a story.
  */
 export default function FieldPluginPage() {
   return <PimcoreFieldPlugin />;
