@@ -1,4 +1,4 @@
-import { FunctionComponent, useEffect } from 'react'
+import { FunctionComponent, useEffect, useState } from 'react'
 import { useFieldPlugin } from '@storyblok/field-plugin/react'
 import ColourPicker from './ColourPicker'
 import {
@@ -22,28 +22,34 @@ const FieldPlugin: FunctionComponent = () => {
     },
   })
 
-  const content = type === 'loaded' ? data.content : undefined
-  const defaultOption = type === 'loaded' ? data.options.default : undefined
-  const setContent = type === 'loaded' ? actions.setContent : undefined
+  const [hex, setHex] = useState<string>()
 
   useEffect(() => {
-    if (!setContent || !shouldApplyDefault(content)) {
+    if (type !== 'loaded' || hex !== undefined) {
       return
     }
 
-    setContent(resolveColour(content, defaultOption))
-  }, [content, defaultOption, setContent])
+    const initial = resolveColour(data.content, data.options.default)
+    setHex(initial)
+
+    if (shouldApplyDefault(data.content)) {
+      void actions.setContent(initial)
+    }
+  }, [type, hex, data, actions])
 
   if (type !== 'loaded') {
     return null
   }
 
-  const hex = resolveColour(data.content, data.options.default)
+  const handleChange = (nextHex: string) => {
+    setHex(nextHex)
+    void actions.setContent(nextHex)
+  }
 
   return (
     <ColourPicker
-      hex={hex}
-      onChange={actions.setContent}
+      hex={hex ?? resolveColour(data.content, data.options.default)}
+      onChange={handleChange}
     />
   )
 }

@@ -86,7 +86,7 @@ describe('FieldPlugin', () => {
     })
   })
 
-  test('persists a hex string when the picker changes', async () => {
+  test('persists a hex string when the picker changes', () => {
     const setContent = vi.fn()
     useFieldPluginMock.mockReturnValue(mockPlugin('#000000', {}, setContent))
 
@@ -97,5 +97,29 @@ describe('FieldPlugin', () => {
     })
 
     expect(setContent).toHaveBeenLastCalledWith('#ff0000')
+  })
+
+  test('keeps the chosen colour when Storyblok content is still the default', () => {
+    const setContent = vi.fn()
+    useFieldPluginMock.mockReturnValue(
+      mockPlugin('', { default: '#e30613' }, setContent),
+    )
+
+    const { rerender } = render(<FieldPlugin />)
+
+    fireEvent.change(screen.getByLabelText('Red'), {
+      target: { value: '0' },
+    })
+
+    useFieldPluginMock.mockReturnValue(
+      mockPlugin('', { default: '#e30613' }, setContent),
+    )
+    rerender(<FieldPlugin />)
+
+    expect(screen.getByLabelText('Red')).toHaveValue('0')
+    expect(screen.getByLabelText('Green')).toHaveValue('6')
+    expect(screen.getByLabelText('Blue')).toHaveValue('19')
+    expect(setContent).toHaveBeenLastCalledWith('#000613')
+    expect(setContent).not.toHaveBeenLastCalledWith('#e30613')
   })
 })
