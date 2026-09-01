@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'vitest'
 import {
   DEFAULT_HEX,
+  extractHex,
   hexToRgb,
   hslToRgb,
   nextColourFormat,
@@ -8,10 +9,11 @@ import {
   parseHue,
   parsePercent,
   parseRgbChannel,
+  PLUGIN_NAME,
   resolveColour,
   rgbToHex,
   rgbToHsl,
-  shouldApplyDefault,
+  toFieldContent,
 } from './colour'
 
 describe('normalizeHex', () => {
@@ -29,6 +31,25 @@ describe('normalizeHex', () => {
   })
 })
 
+describe('toFieldContent', () => {
+  test('stores the hex on color for the website resolver', () => {
+    expect(toFieldContent('#E30613')).toEqual({
+      plugin: PLUGIN_NAME,
+      color: '#e30613',
+    })
+  })
+})
+
+describe('extractHex', () => {
+  test('reads hex from strings and common object shapes', () => {
+    expect(extractHex('#00ff00')).toBe('#00ff00')
+    expect(extractHex({ hex: '#E30613' })).toBe('#e30613')
+    expect(extractHex({ color: 'abc' })).toBe('#aabbcc')
+    expect(extractHex({ value: '#fff' })).toBe('#ffffff')
+    expect(extractHex({ plugin: 'niko-colour-picker' })).toBeUndefined()
+  })
+})
+
 describe('resolveColour', () => {
   test('prefers existing content over the field default', () => {
     expect(resolveColour('#0f0', '#e30613')).toBe('#00ff00')
@@ -41,14 +62,6 @@ describe('resolveColour', () => {
 
   test('falls back to black when both content and default are invalid', () => {
     expect(resolveColour('', 'nope')).toBe(DEFAULT_HEX)
-  })
-})
-
-describe('shouldApplyDefault', () => {
-  test('returns true only when content is not a hex colour', () => {
-    expect(shouldApplyDefault('')).toBe(true)
-    expect(shouldApplyDefault('#000')).toBe(false)
-    expect(shouldApplyDefault('#000000')).toBe(false)
   })
 })
 

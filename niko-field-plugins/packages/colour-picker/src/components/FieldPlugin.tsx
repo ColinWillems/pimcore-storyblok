@@ -1,49 +1,52 @@
-import { FunctionComponent, useEffect, useState } from 'react'
+import { FunctionComponent, useEffect, useRef, useState } from 'react'
 import { useFieldPlugin } from '@storyblok/field-plugin/react'
 import ColourPicker from './ColourPicker'
 import {
-  normalizeHex,
+  ColourContent,
+  extractHex,
   resolveColour,
-  shouldApplyDefault,
+  toFieldContent,
 } from '../colour'
 
 const FieldPlugin: FunctionComponent = () => {
-  const { type, data, actions } = useFieldPlugin({
+  const { type, data, actions } = useFieldPlugin<ColourContent | ''>({
     validateContent: (content: unknown) => {
-      const hex = normalizeHex(content)
+      const hex = extractHex(content)
       if (hex) {
-        return { content: hex }
+        return { content: toFieldContent(hex) }
       }
 
-      return {
-        content: typeof content === 'string' ? content : '',
-        error: `content is expected to be a hex colour (actual value: ${JSON.stringify(content)})`,
-      }
+      // Storyblok initialises plugin fields as "". Do not mark that as an
+      // error or the Visual Editor keeps the empty value and ignores updates.
+      return { content: '' }
     },
   })
 
   const [hex, setHex] = useState<string>()
+  const editedRef = useRef(false)
 
   useEffect(() => {
-    if (type !== 'loaded' || hex !== undefined) {
+    if (type !== 'loaded' || editedRef.current) {
       return
     }
 
-    const initial = resolveColour(data.content, data.options.default)
-    setHex(initial)
-
-    if (shouldApplyDefault(data.content)) {
-      void actions.setContent(initial)
+    const fromStory = extractHex(data.content)
+    if (fromStory) {
+      setHex(fromStory)
+      return
     }
-  }, [type, hex, data, actions])
+
+    setHex(resolveColour(data.content, data.options.default))
+  }, [type, data, actions])
 
   if (type !== 'loaded') {
     return null
   }
 
   const handleChange = (nextHex: string) => {
+    editedRef.current = true
     setHex(nextHex)
-    void actions.setContent(nextHex)
+    void actions.setContent(toFieldContent(nextHex))
   }
 
   return (

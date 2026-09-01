@@ -1,4 +1,10 @@
 export const DEFAULT_HEX = '#000000'
+export const PLUGIN_NAME = 'niko-colour-picker'
+
+export type ColourContent = {
+  plugin: typeof PLUGIN_NAME
+  color: string
+}
 
 export type Rgb = {
   r: number
@@ -40,15 +46,36 @@ export function normalizeHex(value: unknown): string | undefined {
   return `#${hex}`
 }
 
+export function extractHex(value: unknown): string | undefined {
+  const direct = normalizeHex(value)
+  if (direct) {
+    return direct
+  }
+
+  if (value && typeof value === 'object') {
+    const record = value as Record<string, unknown>
+    return (
+      normalizeHex(record.hex) ??
+      normalizeHex(record.color) ??
+      normalizeHex(record.value)
+    )
+  }
+
+  return undefined
+}
+
 export function resolveColour(
   content: unknown,
   defaultOption?: unknown,
 ): string {
-  return normalizeHex(content) ?? normalizeHex(defaultOption) ?? DEFAULT_HEX
+  return extractHex(content) ?? extractHex(defaultOption) ?? DEFAULT_HEX
 }
 
-export function shouldApplyDefault(content: unknown): boolean {
-  return normalizeHex(content) === undefined
+export function toFieldContent(hex: string): ColourContent {
+  return {
+    plugin: PLUGIN_NAME,
+    color: normalizeHex(hex) ?? DEFAULT_HEX,
+  }
 }
 
 export function hexToRgb(hex: string): Rgb {

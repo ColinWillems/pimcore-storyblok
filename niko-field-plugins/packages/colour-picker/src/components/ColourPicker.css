@@ -32,42 +32,30 @@
 }
 
 .colour-picker__layout {
-  display: grid;
-  grid-template-columns: auto auto 1fr;
-  grid-template-areas:
-    'sat sat sat'
-    'eye swatch hue'
-    'inputs inputs inputs';
-  align-items: center;
-  column-gap: 0.625rem;
-  row-gap: 0.75rem;
-}
-
-.colour-picker__layout:not(:has(.colour-picker__eyedropper)) {
-  grid-template-columns: auto 1fr;
-  grid-template-areas:
-    'sat sat'
-    'swatch hue'
-    'inputs inputs';
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
 }
 
 .colour-picker .react-colorful {
-  display: contents;
+  width: 100%;
+  height: 10.5rem;
 }
 
 .colour-picker .react-colorful__saturation {
-  grid-area: sat;
-  width: 100%;
-  height: 8.75rem;
   border-radius: 0.125rem;
 }
 
 .colour-picker .react-colorful__hue {
-  grid-area: hue;
-  width: 100%;
   height: 0.625rem;
+  margin-block-start: 0.75rem;
   border-radius: 999px;
-  overflow: visible;
+}
+
+.colour-picker__toolbar {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
 }
 
 .colour-picker .react-colorful__pointer {
@@ -83,7 +71,6 @@
 }
 
 .colour-picker__eyedropper {
-  grid-area: eye;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -106,7 +93,6 @@
 }
 
 .colour-picker__swatch {
-  grid-area: swatch;
   width: 2rem;
   height: 2rem;
   border-radius: 50%;
@@ -114,7 +100,6 @@
 }
 
 .colour-picker__inputs {
-  grid-area: inputs;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr)) auto;
   align-items: end;

@@ -138,31 +138,33 @@ const ColourPicker: FunctionComponent<ColourPickerProps> = ({
             color={hex}
             onChange={commitHex}
           />
-          {supportsEyeDropper && (
-            <button
-              type="button"
-              className="colour-picker__eyedropper"
-              aria-label="Pick colour from screen"
-              onClick={handleEyedropper}
-            >
-              <svg
-                width="18"
-                height="18"
-                viewBox="0 0 24 24"
-                aria-hidden="true"
+          <div className="colour-picker__toolbar">
+            {supportsEyeDropper && (
+              <button
+                type="button"
+                className="colour-picker__eyedropper"
+                aria-label="Pick colour from screen"
+                onClick={handleEyedropper}
               >
-                <path
-                  fill="currentColor"
-                  d="M20.71 5.63c.39.39.39 1.02 0 1.41l-1.83 1.83 2.12 2.12c.39.39.39 1.02 0 1.41l-1.41 1.41c-.39.39-1.02.39-1.41 0l-.71-.71-7.37 7.37c-.2.2-.45.29-.71.29H5.5c-.28 0-.5-.22-.5-.5v-3.88c0-.27.11-.52.29-.71l7.37-7.37-.71-.71c-.39-.39-.39-1.02 0-1.41l1.41-1.41c.39-.39 1.02-.39 1.41 0l2.12 2.12 1.83-1.83c.39-.39 1.02-.39 1.41 0zM8.12 17H10l6.09-6.09-1.91-1.91L8.12 15.09z"
-                />
-              </svg>
-            </button>
-          )}
-          <div
-            className="colour-picker__swatch"
-            style={{ backgroundColor: hex }}
-            aria-hidden="true"
-          />
+                <svg
+                  width="18"
+                  height="18"
+                  viewBox="0 0 24 24"
+                  aria-hidden="true"
+                >
+                  <path
+                    fill="currentColor"
+                    d="M20.71 5.63c.39.39.39 1.02 0 1.41l-1.83 1.83 2.12 2.12c.39.39.39 1.02 0 1.41l-1.41 1.41c-.39.39-1.02.39-1.41 0l-.71-.71-7.37 7.37c-.2.2-.45.29-.71.29H5.5c-.28 0-.5-.22-.5-.5v-3.88c0-.27.11-.52.29-.71l7.37-7.37-.71-.71c-.39-.39-.39-1.02 0-1.41l1.41-1.41c.39-.39 1.02-.39 1.41 0l2.12 2.12 1.83-1.83c.39-.39 1.02-.39 1.41 0zM8.12 17H10l6.09-6.09-1.91-1.91L8.12 15.09z"
+                  />
+                </svg>
+              </button>
+            )}
+            <div
+              className="colour-picker__swatch"
+              style={{ backgroundColor: hex }}
+              aria-hidden="true"
+            />
+          </div>
           <div
             className={
               format === 'hex'
